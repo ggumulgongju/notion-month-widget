@@ -190,3 +190,120 @@
         font-size: 0.75rem;
       }
     }
+  </style>
+</head>
+<body>
+
+  <div class="calendar-widget">
+    <!-- 왼쪽: 바나나 원숭이 + 연/월 + Today -->
+    <div class="cal-left">
+      <div class="char-box">
+        <img src="./monkey_tobanana.png" alt="Banana Monkey">
+      </div>
+      <div class="year-month-num" id="year-month">2026 · 12</div>
+      <div class="month-nav">
+        <button class="nav-btn" id="prev-btn" title="이전 달">&lt;</button>
+        <span id="month-name">DECEMBER</span>
+        <button class="nav-btn" id="next-btn" title="다음 달">&gt;</button>
+      </div>
+      <div class="cal-footer" id="today-footer" title="클릭하면 오늘이 있는 달로 돌아갑니다">
+        Today: 12 / 26 SAT
+      </div>
+    </div>
+
+    <!-- 오른쪽: 달력 본체 -->
+    <div class="cal-right">
+      <div class="weekdays">
+        <div>S</div>
+        <div>M</div>
+        <div>T</div>
+        <div>W</div>
+        <div>T</div>
+        <div>F</div>
+        <div>S</div>
+      </div>
+      <div class="days-grid" id="days-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const monthNames = [
+      "JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE",
+      "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"
+    ];
+    const dayNames = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+
+    const today = new Date();
+    let currentYear = today.getFullYear();
+    let currentMonth = today.getMonth();
+
+    const yearMonthEl = document.getElementById("year-month");
+    const monthNameEl = document.getElementById("month-name");
+    const daysGridEl = document.getElementById("days-grid");
+    const footerEl = document.getElementById("today-footer");
+
+    const tMonth = String(today.getMonth() + 1).padStart(2, "0");
+    const tDate = String(today.getDate()).padStart(2, "0");
+    const tDay = dayNames[today.getDay()];
+    footerEl.textContent = `Today: ${tMonth} / ${tDate} ${tDay}`;
+
+    function renderCalendar(year, month) {
+      yearMonthEl.textContent = `${year} · ${String(month + 1).padStart(2, "0")}`;
+      monthNameEl.textContent = monthNames[month];
+
+      daysGridEl.innerHTML = "";
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const lastDate = new Date(year, month + 1, 0).getDate();
+
+      for (let i = 0; i < firstDay; i++) {
+        const emptyCell = document.createElement("div");
+        emptyCell.className = "day-cell empty";
+        daysGridEl.appendChild(emptyCell);
+      }
+
+      for (let d = 1; d <= lastDate; d++) {
+        const cell = document.createElement("div");
+        cell.className = "day-cell";
+        cell.textContent = d;
+
+        if (
+          year === today.getFullYear() &&
+          month === today.getMonth() &&
+          d === today.getDate()
+        ) {
+          cell.classList.add("today");
+        }
+
+        daysGridEl.appendChild(cell);
+      }
+    }
+
+    document.getElementById("prev-btn").addEventListener("click", () => {
+      currentMonth--;
+      if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+      }
+      renderCalendar(currentYear, currentMonth);
+    });
+
+    document.getElementById("next-btn").addEventListener("click", () => {
+      currentMonth++;
+      if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+      }
+      renderCalendar(currentYear, currentMonth);
+    });
+
+    footerEl.addEventListener("click", () => {
+      currentYear = today.getFullYear();
+      currentMonth = today.getMonth();
+      renderCalendar(currentYear, currentMonth);
+    });
+
+    renderCalendar(currentYear, currentMonth);
+  </script>
+</body>
+</html>
