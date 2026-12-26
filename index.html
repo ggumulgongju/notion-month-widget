@@ -23,39 +23,40 @@
       overflow: hidden;
     }
 
-    /* 콤팩트 정방형 탁상달력 카드 */
+    /* 왼쪽 시계·투두 위젯과 동일한 가로 비율(max-width: 480px) */
     .calendar-widget {
       background-color: #F7F6F3;
       border: 1px solid #E5E2DC;
       border-radius: 20px;
-      padding: 20px 22px 16px;
-      width: 280px;
-      max-width: 94%;
+      padding: 20px 26px;
+      max-width: 480px;
+      width: 92%;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
       user-select: none;
-    }
-
-    /* 상단 헤더 (왼쪽 바나나 원숭이 + 가운데 연/월) */
-    .cal-header {
       display: flex;
       align-items: center;
+      gap: 24px;
+    }
+
+    /* 왼쪽 영역: 바나나 원숭이 + 연/월 + Today */
+    .cal-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       justify-content: center;
-      position: relative;
-      padding-bottom: 12px;
-      border-bottom: 1px solid #E5E2DC;
-      margin-bottom: 12px;
-      min-height: 54px;
+      width: 120px;
+      flex-shrink: 0;
+      padding-right: 20px;
+      border-right: 1px solid #E5E2DC;
     }
 
     .char-box {
-      position: absolute;
-      left: 0;
-      bottom: 6px;
-      width: 48px;
-      height: 56px;
+      width: 72px;
+      height: 82px;
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
+      margin-bottom: 8px;
     }
 
     .char-box img {
@@ -70,30 +71,23 @@
       50% { transform: translateY(-4px) rotate(3deg); }
     }
 
-    .header-center {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      margin-left: 24px;
-    }
-
     .year-month-num {
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       font-weight: 700;
       color: #37352F;
       letter-spacing: 0.02em;
       font-variant-numeric: tabular-nums;
+      margin-bottom: 2px;
     }
 
     .month-nav {
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-size: 0.72rem;
-      font-weight: 500;
+      gap: 4px;
+      font-size: 0.68rem;
+      font-weight: 600;
       color: #7A756E;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
     }
 
     .nav-btn {
@@ -102,7 +96,7 @@
       color: #9B9A97;
       font-size: 0.85rem;
       cursor: pointer;
-      padding: 0 4px;
+      padding: 0 3px;
       line-height: 1;
       transition: color 0.15s ease;
     }
@@ -111,7 +105,30 @@
       color: #37352F;
     }
 
-    /* 요일 줄 */
+    .cal-footer {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #E5E2DC;
+      width: 100%;
+      text-align: center;
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: #7A756E;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+
+    .cal-footer:hover {
+      color: #37352F;
+    }
+
+    /* 오른쪽 영역: 달력 그리드 */
+    .cal-right {
+      flex-grow: 1;
+      min-width: 0;
+    }
+
     .weekdays {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
@@ -122,7 +139,6 @@
       margin-bottom: 8px;
     }
 
-    /* 날짜 그리드 */
     .days-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
@@ -131,7 +147,8 @@
     }
 
     .day-cell {
-      height: 30px;
+      height: 28px;
+      width: 28px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -140,7 +157,6 @@
       color: #37352F;
       font-variant-numeric: tabular-nums;
       border-radius: 50%;
-      width: 30px;
       margin: 0 auto;
     }
 
@@ -148,148 +164,29 @@
       visibility: hidden;
     }
 
-    /* 오늘 날짜 강조 (시안 3의 따뜻한 베이지브라운 원형) */
+    /* 오늘 날짜 강조 */
     .day-cell.today {
       background-color: #C0A080;
       color: #FFFFFF;
       font-weight: 700;
     }
 
-    /* 하단 오늘 날짜 표시 */
-    .cal-footer {
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid #E5E2DC;
-      text-align: center;
-      font-size: 0.75rem;
-      font-weight: 500;
-      color: #7A756E;
-      letter-spacing: 0.03em;
-      font-variant-numeric: tabular-nums;
-      cursor: pointer;
-    }
-
-    .cal-footer:hover {
-      color: #37352F;
-    }
-  </style>
-</head>
-<body>
-
-  <div class="calendar-widget">
-    <div class="cal-header">
-      <div class="char-box">
-        <img src="./monkey_tobanana.png" alt="Banana Monkey">
-      </div>
-      <div class="header-center">
-        <div class="year-month-num" id="year-month">2026 · 12</div>
-        <div class="month-nav">
-          <button class="nav-btn" id="prev-btn" title="이전 달">&lt;</button>
-          <span id="month-name">DECEMBER</span>
-          <button class="nav-btn" id="next-btn" title="다음 달">&gt;</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="weekdays">
-      <div>S</div>
-      <div>M</div>
-      <div>T</div>
-      <div>W</div>
-      <div>T</div>
-      <div>F</div>
-      <div>S</div>
-    </div>
-
-    <div class="days-grid" id="days-grid"></div>
-
-    <div class="cal-footer" id="today-footer" title="클릭하면 오늘이 있는 달로 돌아갑니다">
-      Today: 12 / 26 SAT
-    </div>
-  </div>
-
-  <script>
-    const monthNames = [
-      "JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE",
-      "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"
-    ];
-    const dayNames = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
-
-    const today = new Date();
-    let currentYear = today.getFullYear();
-    let currentMonth = today.getMonth();
-
-    const yearMonthEl = document.getElementById("year-month");
-    const monthNameEl = document.getElementById("month-name");
-    const daysGridEl = document.getElementById("days-grid");
-    const footerEl = document.getElementById("today-footer");
-
-    // 하단 오늘 날짜 텍스트 세팅
-    const tMonth = String(today.getMonth() + 1).padStart(2, "0");
-    const tDate = String(today.getDate()).padStart(2, "0");
-    const tDay = dayNames[today.getDay()];
-    footerEl.textContent = `Today: ${tMonth} / ${tDate} ${tDay}`;
-
-    function renderCalendar(year, month) {
-      yearMonthEl.textContent = `${year} · ${String(month + 1).padStart(2, "0")}`;
-      monthNameEl.textContent = monthNames[month];
-
-      daysGridEl.innerHTML = "";
-
-      const firstDay = new Date(year, month, 1).getDay();
-      const lastDate = new Date(year, month + 1, 0).getDate();
-
-      // 빈 칸 채우기
-      for (let i = 0; i < firstDay; i++) {
-        const emptyCell = document.createElement("div");
-        emptyCell.className = "day-cell empty";
-        daysGridEl.appendChild(emptyCell);
+    @media (max-width: 380px) {
+      .calendar-widget {
+        padding: 16px 18px;
+        gap: 14px;
       }
-
-      // 날짜 채우기
-      for (let d = 1; d <= lastDate; d++) {
-        const cell = document.createElement("div");
-        cell.className = "day-cell";
-        cell.textContent = d;
-
-        if (
-          year === today.getFullYear() &&
-          month === today.getMonth() &&
-          d === today.getDate()
-        ) {
-          cell.classList.add("today");
-        }
-
-        daysGridEl.appendChild(cell);
+      .cal-left {
+        width: 96px;
+        padding-right: 12px;
+      }
+      .char-box {
+        width: 56px;
+        height: 64px;
+      }
+      .day-cell {
+        height: 24px;
+        width: 24px;
+        font-size: 0.75rem;
       }
     }
-
-    document.getElementById("prev-btn").addEventListener("click", () => {
-      currentMonth--;
-      if (currentMonth < 0) {
-        currentMonth = 11;
-        currentYear--;
-      }
-      renderCalendar(currentYear, currentMonth);
-    });
-
-    document.getElementById("next-btn").addEventListener("click", () => {
-      currentMonth++;
-      if (currentMonth > 11) {
-        currentMonth = 0;
-        currentYear++;
-      }
-      renderCalendar(currentYear, currentMonth);
-    });
-
-    // 하단 Today 클릭 시 현재 달로 복귀
-    footerEl.addEventListener("click", () => {
-      currentYear = today.getFullYear();
-      currentMonth = today.getMonth();
-      renderCalendar(currentYear, currentMonth);
-    });
-
-    renderCalendar(currentYear, currentMonth);
-  </script>
-</body>
-</html>
